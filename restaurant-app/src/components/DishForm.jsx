@@ -8,25 +8,18 @@ function DishForm({ dish, onSave, onCancel }) {
   const [description, setDescription] = useState(dish ? dish.description : '')
   const [image, setImage] = useState(dish && dish.image ? dish.image : '')
   const [error, setError] = useState('')
-function handleImage(e) {
-  const file = e.target.files[0]
-  if (!file) return
-  if (!file.type.startsWith('image/')) {
-    setError('Please choose an image file')
-    return
+
+  const handleImage = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const resized = await resizeImage(file);
+    setImage(resized);
+  } catch (err) {
+    alert('Sorry, that file could not be used as an image.');
   }
-  if (file.size > 2 * 1024 * 1024) {
-    setError('Image is too big. Choose one under 2MB')
-    return
-  }
-  const reader = new FileReader()
-  reader.onload = () => {
-    setImage(reader.result)
-    setError('')
-  }
-  reader.readAsDataURL(file)
-}
-  function handleSubmit(e) {
+};
+ function handleSubmit(e) {
     e.preventDefault()
 
     if (!name.trim()) {
@@ -110,7 +103,7 @@ function handleImage(e) {
     alt="Dish preview"
     style={{
       width: '100%',
-      maxHeight: '160px',
+      height: '160px',
       objectFit: 'cover',
       borderRadius: '8px',
       marginTop: '8px',
